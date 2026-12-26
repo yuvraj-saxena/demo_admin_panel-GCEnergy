@@ -112,3 +112,13 @@ select option { background:var(--card); color:var(--foreground); }
   select option:checked { color:var(--neon); }
   select option::checkmark { order:1; margin-left:auto; }
 }
+
+.loader { min-height:70dvh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1rem; color:var(--muted-foreground); font:500 .75rem var(--f-mono), monospace; letter-spacing:.2em; text-transform:uppercase; }
+.cell { position:relative; display:flex; gap:4px; padding:5px; width:96px; height:46px; border:2px solid var(--neon); border-radius:10px; box-shadow:var(--glow); }
+.cell::after { content:""; position:absolute; right:-8px; top:13px; width:4px; height:16px; border-radius:0 3px 3px 0; background:var(--neon); }
+.cell i { flex:1; border-radius:3px; background:var(--neon); opacity:.12; animation:charge 1.4s infinite; }
+.cell i:nth-child(2) { animation-delay:.18s; }
+.cell i:nth-child(3) { animation-delay:.36s; }
+.cell i:nth-child(4) { animation-delay:.54s; }
+@keyframes charge { 30%, 60% { opacity:1; box-shadow:var(--glow); } }
+@media (prefers-reduced-motion: reduce) { .cell i { animation:none; opacity:.8; } }

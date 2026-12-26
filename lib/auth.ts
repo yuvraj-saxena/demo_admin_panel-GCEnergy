@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { SignJWT, jwtVerify } from "jose";
 import { db } from "./db";
+import { cache } from "react";
 
 function key() {
   const s = process.env.AUTH_SECRET;
@@ -26,7 +27,7 @@ export async function endSession() {
 }
 
 /** Call this in every admin page AND every server action. */
-export async function requireUser() {
+export const requireUser = cache(async () => {
   const token = (await cookies()).get("session")?.value;
   let id: string | undefined;
   if (token) {
@@ -37,4 +38,4 @@ export async function requireUser() {
   const user = id ? await db.user.findUnique({ where: { id } }) : null;
   if (!user) redirect("/login");
   return user;
-}
+});
