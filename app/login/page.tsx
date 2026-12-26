@@ -34,7 +34,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
       <SilkBackground />
       <div className="auth">
         <form action={login} className="auth-card">
-          <p className="eyebrow">Admin Panel</p>
+          <p className="eyebrow">Green Chakra Admin Panel</p>
           <h1>Welcome back</h1>
           <p className="sub">Sign in to manage your supply chain.</p>
           {error && <p className="error" role="alert">Sign in failed. Check your details, or wait 15 minutes after five wrong tries.</p>}
