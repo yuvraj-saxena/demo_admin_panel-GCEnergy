@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum BatteryStatus {
+  MANUFACTURED
+  IN_WAREHOUSE
+  IN_TRANSIT
+  AT_DEALER
+  SOLD
+}
+
+enum LocationType {
+  FACTORY
+  WAREHOUSE
+  DEALER
+}
+
+model User {
+  id           String           @id @default(cuid())
+  email        String           @unique
+  passwordHash String
+  failedLogins Int              @default(0)
+  lockedUntil  DateTime?
+  events       LifecycleEvent[]
+}
+
+model Product {
+  id             String    @id @default(cuid())
+  name           String    @unique
+  chemistry      String
+  capacityAh     Float
+  voltage        Float
+  warrantyMonths Int
+  batteries      Battery[]
+}
+
+model Location {
+  id        String       @id @default(cuid())
+  name      String       @unique
+  type      LocationType
+  latitude  Float
+  longitude Float
+  batteries Battery[]
+  address     String  @default("")
+  contactName String  @default("")
+  phone       String  @default("")
+  active      Boolean @default(true)
+}
+
+model Battery {
+  destinationId String?
+  id         String           @id @default(cuid())
+  serial     String           @unique
+  qrToken    String           @unique
+  status     BatteryStatus    @default(MANUFACTURED)
+  productId  String
+  product    Product          @relation(fields: [productId], references: [id])
+  locationId String
+  location   Location         @relation(fields: [locationId], references: [id])
+  soldAt     DateTime?
+  createdAt  DateTime         @default(now())
+  events     LifecycleEvent[]
+}
+
+model LifecycleEvent {
+  id        String   @id @default(cuid())
+  batteryId String
+  battery   Battery  @relation(fields: [batteryId], references: [id])
+  type      String
+  note      String
+  actorId   String
+  actor     User     @relation(fields: [actorId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@index([batteryId, createdAt])
+}
